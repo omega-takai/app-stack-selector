@@ -129,7 +129,7 @@ const MOCK_STACKS: StackItem[] = [
     pros: ['軽量'],
     cons: ['WebView差'],
     spikeFocus: ['WebView2'],
-    scoreTags: { 'small-binary': 3, 'rust-skill': 3, 'web-skill': 2, 'offline-heavy': 3 },
+    scoreTags: { 'small-binary': 3, 'rust-skill': 3, 'web-skill': 2, 'offline-heavy': 3, 'os-native-api': 1 },
     pitfalls: [],
     lastVerifiedAt: '2026-12-28',
     sourceUrls: ['https://v2.tauri.app/'],
@@ -201,7 +201,7 @@ const MOCK_STACKS: StackItem[] = [
     pros: ['段階導入'],
     cons: ['Web Beta'],
     spikeFocus: ['共有境界'],
-    scoreTags: { 'single-codebase': 2, 'os-native-api': 3, 'kotlin-skill': 3, 'offline-heavy': 2 },
+    scoreTags: { 'single-codebase': 2, 'os-native-api': 2, 'kotlin-skill': 3, 'offline-heavy': 2 },
     pitfalls: [],
     lastVerifiedAt: '2026-12-28',
     sourceUrls: ['https://www.jetbrains.com/help/kotlin-multiplatform-dev/faq.html'],
@@ -431,5 +431,28 @@ describe('diagnoseStacks', () => {
       requirements: 'none',
     });
     expect(res.recommended[0]?.stack.slug).toBe('tauri');
+  });
+
+  it('macOS + personal + os-native-api では Swift -> Tauri -> Electron の順になり、部分的適合の理由文に好相性と誤表示しない', () => {
+    const res = diagnoseStacks(MOCK_STACKS, {
+      os: ['macos'],
+      dist: 'personal',
+      priorities: ['os-native-api'],
+      requirements: 'none',
+    });
+    expect(res.recommended.map((r) => r.stack.slug)).toEqual(['swift-swiftui', 'tauri']);
+    expect(res.runnerUp?.stack.slug).toBe('electron');
+    expect(res.recommended[1]?.reason).not.toContain('好相性');
+  });
+
+  it('macOS + personal + os-native-api + kotlin-skill では Swift -> KMP -> Tauri の順になる', () => {
+    const res = diagnoseStacks(MOCK_STACKS, {
+      os: ['macos'],
+      dist: 'personal',
+      priorities: ['os-native-api', 'kotlin-skill'],
+      requirements: 'none',
+    });
+    expect(res.recommended.map((r) => r.stack.slug)).toEqual(['swift-swiftui', 'kmp-cmp']);
+    expect(res.runnerUp?.stack.slug).toBe('tauri');
   });
 });

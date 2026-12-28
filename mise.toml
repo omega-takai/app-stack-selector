@@ -38,3 +38,11 @@ run = [
   "pnpm run build",
   "pnpm run freshness",
 ]
+
+[tasks."deploy:dry-run"]
+description = "ビルド後に Cloudflare Workers デプロイのドライランを実行"
+run = "pnpm run deploy:dry-run"
+
+[tasks.deploy]
+description = "ビルドして Cloudflare Workers へデプロイ"
+run = "pnpm run deploy"

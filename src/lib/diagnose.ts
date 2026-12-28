@@ -155,10 +155,10 @@ function buildReason(stack: StackItem, answers: DiagnosisAnswers, matchedPrios: 
 }
 
 const MATRIX_LEVEL_SCORE: Record<SupportLevel, number> = {
-  best: 3,
-  good: 1.5,
-  limited: -1.5,
-  none: -4,
+  best: 6,
+  good: 2,
+  limited: -2,
+  none: -6,
 };
 
 function calcOsFitAndSpecificity(stack: StackItem, selectedOs: OsOption[]): number {
@@ -172,23 +172,23 @@ function calcOsFitAndSpecificity(stack: StackItem, selectedOs: OsOption[]): numb
   const isAppleOnly = selectedOs.every((o) => o === 'ios' || o === 'macos');
   const isAndroidOnly = selectedOs.length === 1 && selectedOs[0] === 'android';
   const isWebOnly = selectedOs.length === 1 && selectedOs[0] === 'web';
-  const isDesktopOnly =
-    selectedOs.every((o) => o === 'macos' || o === 'windows' || o === 'linux') &&
-    selectedOs.some((o) => o === 'windows' || o === 'linux');
+  const isDesktopOnly = selectedOs.every(
+    (o) => o === 'macos' || o === 'windows' || o === 'linux'
+  );
   const isMobileBoth =
     selectedOs.length === 2 && selectedOs.includes('ios') && selectedOs.includes('android');
 
   let specificityBonus = 0;
   if (isAppleOnly && stack.category === 'native' && allBest) {
-    specificityBonus = 2.5;
+    specificityBonus = 3.0;
   } else if (isAndroidOnly && stack.category === 'native' && allBest) {
-    specificityBonus = 2.5;
+    specificityBonus = 3.0;
   } else if (isWebOnly && stack.category === 'web') {
-    specificityBonus = 2.5;
-  } else if (isDesktopOnly && stack.category === 'desktop') {
+    specificityBonus = 3.0;
+  } else if (isDesktopOnly && stack.category === 'desktop' && allBest) {
     specificityBonus = 1.5;
   } else if (isMobileBoth && stack.category === 'cross-mobile') {
-    specificityBonus = 1.5;
+    specificityBonus = 2.0;
   }
 
   return osFitScore + specificityBonus;
@@ -205,7 +205,8 @@ function scoreCandidates(candidates: StackItem[], answers: DiagnosisAnswers): Sc
     for (const prio of answers.priorities.slice(0, 2)) {
       const val = stack.scoreTags[prio] ?? 0;
       prioScore += val;
-      if (val > 0) {
+      // 強い適性（2以上）のときだけ「好相性」としてカウント・理由表示する
+      if (val >= 2) {
         priorityMatches += 1;
         matchedPrios.push(prio);
       }
@@ -224,7 +225,7 @@ function scoreCandidates(candidates: StackItem[], answers: DiagnosisAnswers): Sc
       reqFit = 0.5;
     }
 
-    const score = Math.round((osScore + 3 * prioScore + 2 * distFit + 1 * reqFit) * 10) / 10;
+    const score = Math.round((osScore + 2 * prioScore + 2 * distFit + 1 * reqFit) * 10) / 10;
     return {
       stack,
       score,

@@ -1,4 +1,5 @@
 ---
+import pkg from '../../package.json';
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
@@ -39,6 +40,8 @@ const fullTitle = `${title} | ${SITE_NAME}`;
 const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, site);
 const ogImageUrl = toAbsoluteUrl(ogImage, site);
 const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
+const appVersion = `v${pkg.version}`;
+const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
 ---
 
 <!doctype html>
@@ -144,32 +147,49 @@ const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
     </main>
 
     <footer class="bg-not-quite-black py-[clamp(3rem,5vw,4.5rem)] text-[0.95rem] text-fog">
-      <div class="site-container grid grid-cols-1 items-start gap-8 md:grid-cols-3">
-        <div>
-          <p class="m-0 mb-3 font-display text-[1.05rem] font-extrabold tracking-[-0.01em] uppercase text-snow">
-            StartApp Guide
-          </p>
-          <p class="m-0 max-w-[46ch] leading-relaxed text-fog">
-            アプリ開発の着手直前に、プラットフォーム・開発手段・言語（土台）を短時間で整理できる静的ガイド。
-          </p>
+      <div class="site-container">
+        <div class="grid grid-cols-1 items-start gap-8 md:grid-cols-3">
+          <div>
+            <p class="m-0 mb-3 font-display text-[1.05rem] font-extrabold tracking-[-0.01em] uppercase text-snow">
+              StartApp Guide
+            </p>
+            <p class="m-0 max-w-[46ch] leading-relaxed text-fog">
+              アプリ開発の着手直前に、プラットフォーム・開発手段・言語（土台）を短時間で整理できる静的ガイド。
+            </p>
+          </div>
+          <div>
+            <h2 class="m-0 mb-3 font-sans text-[0.95rem] font-medium tracking-[0.013em] text-snow">
+              ページ
+            </h2>
+            <ul class="m-0 grid list-none gap-2 p-0">
+              <li><a href="/" class="text-fog no-underline hover:text-snow hover:underline">対応表</a></li>
+              <li><a href="/diagnose/" class="text-fog no-underline hover:text-snow hover:underline">4問診断</a></li>
+              <li><a href="/compare/" class="text-fog no-underline hover:text-snow hover:underline">全候補の詳細比較</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="m-0 mb-3 font-sans text-[0.95rem] font-medium tracking-[0.013em] text-snow">
+              対象範囲について
+            </h2>
+            <p class="m-0 max-w-[46ch] leading-relaxed text-fog">
+              個別WebフレームワークやDB・周辺ライブラリ選定は対象外です。情報は2026年12月時点の一次情報に基づき整理しています。
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 class="m-0 mb-3 font-sans text-[0.95rem] font-medium tracking-[0.013em] text-snow">
-            ページ
-          </h2>
-          <ul class="m-0 grid list-none gap-2 p-0">
-            <li><a href="/" class="text-fog no-underline hover:text-snow hover:underline">対応表</a></li>
-            <li><a href="/diagnose/" class="text-fog no-underline hover:text-snow hover:underline">4問診断</a></li>
-            <li><a href="/compare/" class="text-fog no-underline hover:text-snow hover:underline">全候補の詳細比較</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2 class="m-0 mb-3 font-sans text-[0.95rem] font-medium tracking-[0.013em] text-snow">
-            対象範囲について
-          </h2>
-          <p class="m-0 max-w-[46ch] leading-relaxed text-fog">
-            個別WebフレームワークやDB・周辺ライブラリ選定は対象外です。情報は2026年12月時点の一次情報に基づき整理しています。
-          </p>
+
+        <div class="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-dim-grey/65 pt-6 text-[0.88rem] text-greyple">
+          <p class="m-0">© OMEGA Takai</p>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span>{appVersion}</span>
+            <a
+              href={repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-fog no-underline hover:text-snow hover:underline"
+            >
+              GitHub
+            </a>
+          </div>
         </div>
       </div>
     </footer>

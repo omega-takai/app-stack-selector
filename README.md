@@ -19,9 +19,20 @@ mise run test      # Vitest（診断ロジック単体テスト）
 mise run build     # dist/ へ完全静的ビルド（Zodスキーマ検証含む）
 mise run preview   # ビルド結果のローカル確認
 mise run freshness # 180日以上更新されていないデータの検知
-mise run verify    # check / test / build / freshness を順次実行
-mise tasks         # 登録済みタスク一覧を表示
+mise run verify         # check / test / build / freshness を順次実行
+mise run deploy:dry-run # ビルド後に Cloudflare Workers デプロイを検証
+mise run deploy         # ビルドして Cloudflare Workers へデプロイ
+mise tasks              # 登録済みタスク一覧を表示
 ```
+
+## デプロイ（Cloudflare Workers Static Assets）
+
+- **公開URL**: `https://startapp-guide.omega-playground.workers.dev`
+- **設定ファイル**: `cloudflare.config.ts`（`worker.name: 'startapp-guide'`、ログ・トレース有効）
+- **手動デプロイ**: `cf auth login` 後に `mise run deploy`
+- **自動デプロイ（GitHub Actions）**: `.github/workflows/deploy.yml` が `main` への push 時（および手動実行時）に `mise run verify` → `cf deploy ./dist` を実行します。リポジトリ Secrets に以下を登録してください：
+  - `CLOUDFLARE_API_TOKEN`
+  - `CLOUDFLARE_ACCOUNT_ID`
 
 ## ディレクトリ構成
 

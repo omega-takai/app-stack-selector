@@ -14,7 +14,9 @@
     "test": "vitest run",
     "build": "astro build",
     "preview": "astro preview",
-    "freshness": "node scripts/check-freshness.mjs"
+    "freshness": "node scripts/check-freshness.mjs",
+    "deploy:dry-run": "astro build && cf deploy ./dist --dry-run",
+    "deploy": "astro build && cf deploy ./dist"
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.7",
@@ -25,6 +27,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "cf": "1.4.0",
     "typescript": "5.9.3",
     "vitest": "3.2.7"
   }

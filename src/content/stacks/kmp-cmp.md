@@ -38,7 +38,7 @@ spikeFocus:
   - iOS実機でのアプリサイズ増加とスクロール・日本語入力挙動の確認
 scoreTags:
   single-codebase: 2
-  os-native-api: 3
+  os-native-api: 2
   kotlin-skill: 3
   offline-heavy: 2
   hardware-api: 2
