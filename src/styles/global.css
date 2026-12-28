@@ -76,6 +76,7 @@
     letter-spacing: 0.014em;
     accent-color: var(--color-blurple);
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -92,6 +93,7 @@
     text-align: start;
     background: var(--surface-cosmic-page);
     color: var(--color-fog);
+    overflow-x: clip;
   }
 
   a {
@@ -326,7 +328,10 @@
   /* Responsive Table Foundation */
   .table-wrapper {
     overflow-x: auto;
+    inline-size: 100%;
     max-inline-size: 100%;
+    min-inline-size: 0;
+    overscroll-behavior-x: contain;
     container-type: inline-size;
     background: var(--surface-app-chrome);
     border: 1px solid var(--border);
@@ -495,20 +500,72 @@
     background: transparent;
   }
 
-  @media (max-width: 640px) {
-    .matrix-table .sticky-col {
-      min-inline-size: 9.5rem;
+  @container (width < 640px) {
+    .matrix-wrapper {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      overflow-x: visible;
     }
 
-    .matrix-table th,
-    .matrix-table td {
-      padding-block: 0.9rem;
-      padding-inline: 0.75rem;
+    .matrix-table,
+    .matrix-table tbody {
+      display: grid;
+      gap: 1rem;
     }
 
-    .matrix-head,
-    .matrix-cell {
-      min-inline-size: 4.25rem;
+    .matrix-table thead {
+      display: none;
+    }
+
+    .matrix-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+      background: var(--surface-app-chrome);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .matrix-table tbody th.sticky-col {
+      grid-column: 1 / -1;
+      position: static;
+      padding: 0 0 0.75rem;
+      margin-block-end: 0.25rem;
+      border-block-end: 1px solid color-mix(in oklab, var(--color-dim-grey) 65%, transparent);
+      min-inline-size: 0;
+      background: transparent;
+    }
+
+    .matrix-table tbody tr:hover th.sticky-col,
+    .matrix-table tbody tr:hover td.matrix-cell {
+      background: transparent;
+    }
+
+    .matrix-table tbody tr:hover td.matrix-cell {
+      background: var(--surface-app-surface);
+    }
+
+    .matrix-table tbody td.matrix-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.55rem 0.25rem;
+      border: 0;
+      border-radius: 12px;
+      background: var(--surface-app-surface);
+      min-inline-size: 0;
+    }
+
+    .matrix-table tbody td.matrix-cell::before {
+      content: attr(data-os-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--color-fog);
+      line-height: 1.2;
     }
   }
 }

@@ -62,7 +62,7 @@ const jsonLd = buildHomeJsonLd(
       <a href="/compare/" class="section-link">詳細スペックを比較 →</a>
     </div>
 
-    <div tabindex="0" role="region" aria-labelledby="quick-ref-heading" class="table-wrapper">
+    <div tabindex="0" role="region" aria-labelledby="quick-ref-heading" class="table-wrapper matrix-wrapper">
       <table class="data-table matrix-table">
         <caption class="sr-only">アプリ開発の土台{stacks.length}候補 × 6プラットフォームの対応表</caption>
         <thead>
@@ -94,7 +94,7 @@ const jsonLd = buildHomeJsonLd(
                     ? `${os.label}: ${meta.label}（${cell.note}）`
                     : `${os.label}: ${meta.label}`;
                   return (
-                    <td class="matrix-cell">
+                    <td class="matrix-cell" data-os-label={os.label}>
                       <span
                         role="img"
                         class={`mark mark-${cell.level}`}

@@ -111,7 +111,7 @@ const jsonLd = buildStackDetailJsonLd(site, {
       <a href="#ai-prompt" class="btn btn-primary">AI依頼プロンプトへ ↓</a>
     </div>
 
-    <dl class="m-0 mt-10 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-8 gap-y-6 border-t border-dim-grey/65 pt-8">
+    <dl class="m-0 mt-10 grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-x-8 gap-y-6 border-t border-dim-grey/65 pt-8">
       <div>
         <dt class="mb-1 text-[0.78rem] font-bold text-greyple">主な言語</dt>
         <dd class="m-0 text-[0.95rem] leading-[1.6] text-snow">{entry.data.languages.join(' / ')}</dd>
@@ -139,7 +139,7 @@ const jsonLd = buildStackDetailJsonLd(site, {
     </dl>
   </header>
 
-  <section class="page-section grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6" aria-label="強みと注意点">
+  <section class="page-section grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-6" aria-label="強みと注意点">
     <div class="rounded-[16px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
       <h2 class="mb-5 text-[clamp(1.25rem,1.1rem+0.5vw,1.55rem)]">向いている点・強み</h2>
       <ul class="m-0 grid gap-3 pl-5 leading-[1.65] text-fog">
@@ -192,7 +192,7 @@ const jsonLd = buildStackDetailJsonLd(site, {
       {
         entry.data.sourceUrls.map((url) => (
           <li>
-            <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+            <a href={url} target="_blank" rel="noopener noreferrer" class="break-all">{url}</a>
           </li>
         ))
       }

@@ -229,7 +229,7 @@
   });
 </script>
 
-<div id="diagnosis" class="diagnosis-root" aria-label="4問診断">
+<div id="diagnosis" class="diagnosis-root min-w-0 max-w-full" aria-label="4問診断">
   <!-- プログレスバー＆ステップドット -->
   <div class="mb-7">
     <div class="mb-3.5 flex flex-wrap items-center justify-between gap-4">
@@ -308,7 +308,7 @@
             {/if}
           </div>
 
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5">
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3.5">
             {#each activeQuestion.options as opt (opt.value)}
               {@const checked = isChecked(activeQuestion.id, opt.value)}
               {@const disabled =
@@ -440,9 +440,188 @@
       </div>
 
       {#if rankedItems.length > 0}
+        <!-- モバイル用：縦積み比較カード（横スクロールなし） -->
+        <div class="mobile-pricing-view grid gap-5" aria-label="おすすめ候補の比較カード">
+          {#each rankedItems as item (item.stack.slug)}
+            <article class={`mobile-plan-card ${colClassOf(item.variant)}`}>
+              <header class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class={item.variant === 'primary' ? 'badge badge-accent' : 'badge badge-os'}>
+                    {item.variant === 'primary' ? `★ ${item.rankLabel}` : item.rankLabel}
+                  </span>
+                  <span class="text-[0.78rem] font-medium text-greyple">
+                    {item.stack.categoryLabel}
+                  </span>
+                </div>
+                <h3 class="m-0 font-display text-[1.4rem] font-extrabold leading-[1.25]">
+                  <a
+                    href={`/options/${encodeURIComponent(item.stack.slug)}/${detailQuery}`}
+                    class="text-snow no-underline hover:text-hover-blurple hover:underline"
+                  >
+                    {item.stack.name}
+                  </a>
+                </h3>
+                <p class="m-0 text-[0.9rem] leading-[1.6] text-fog">{item.reason}</p>
+                <a
+                  class={ctaClassOf(item.variant)}
+                  href={`/options/${encodeURIComponent(item.stack.slug)}/${detailQuery}`}
+                >
+                  この構成で始める<span class="sr-only">（{item.stack.name}）</span> →
+                </a>
+              </header>
+
+              <section class="mobile-plan-section" aria-label="順位の根拠">
+                <h4 class="mobile-section-heading">順位の根拠（評価ポイント）</h4>
+                <div class="mb-3.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-[0.86rem] font-semibold text-fog">総合スコア</span>
+                    <span class="font-display text-[1.15rem] font-extrabold text-snow tabular-nums">
+                      {Number.isInteger(item.score) ? `${item.score}.0` : item.score.toFixed(1)} pt
+                      <span class="ml-1.5 text-[0.74rem] font-medium text-greyple">
+                        {item.variant === 'primary' ? '1位基準' : `${barWidthPercent(item.score)}%`}
+                      </span>
+                    </span>
+                  </div>
+                  <div class="score-track mt-2" aria-hidden="true">
+                    <div
+                      class={`score-fill ${item.variant === 'primary' ? 'is-primary' : ''}`}
+                      style={`inline-size: ${barWidthPercent(item.score)}%;`}
+                    ></div>
+                  </div>
+                </div>
+                <ul class="m-0 grid list-none gap-2.5 p-0">
+                  {#each item.breakdown.criteria as c (c.key)}
+                    {@const meta = LEVEL_META[c.level]}
+                    <li class="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-blurple/10 px-3 py-2.5">
+                      <span class="inline-flex min-w-0 items-center gap-2">
+                        <span role="img" class={`eval-mark mark-${c.level}`} aria-label={meta.label}>
+                          {meta.symbol}
+                        </span>
+                        <span class="min-w-0 text-[0.84rem] leading-[1.35]">
+                          <span class="flex flex-wrap items-center gap-1.5 font-semibold text-snow">
+                            {c.label}
+                            <span class="selected-os-tag">希望</span>
+                          </span>
+                          <span class="text-[0.8rem] text-fog">{c.detail}</span>
+                        </span>
+                      </span>
+                      <span class={`eval-points tabular-nums ${c.points > 0 ? 'is-pos' : c.points < 0 ? 'is-neg' : 'is-zero'}`}>
+                        {formatPoints(c.points)}
+                      </span>
+                    </li>
+                  {/each}
+                  {#each item.breakdown.referenceAxes as c (c.key)}
+                    {@const meta = LEVEL_META[c.level]}
+                    <li class="flex items-center justify-between gap-2 rounded-[12px] bg-dark-charcoal/70 px-3 py-2">
+                      <span class="inline-flex min-w-0 items-center gap-2">
+                        <span role="img" class={`eval-mark mark-${c.level}`} aria-label={meta.label}>
+                          {meta.symbol}
+                        </span>
+                        <span class="min-w-0 text-[0.82rem] leading-[1.35]">
+                          <span class="flex flex-wrap items-center gap-1.5 font-medium text-fog">
+                            {c.label}
+                            <span class="ref-tag">参考</span>
+                          </span>
+                          <span class="text-[0.78rem] text-greyple">{c.detail}</span>
+                        </span>
+                      </span>
+                    </li>
+                  {/each}
+                </ul>
+              </section>
+
+              <section class="mobile-plan-section" aria-label="プラットフォーム対応">
+                <h4 class="mobile-section-heading">プラットフォーム対応</h4>
+                <div class="grid grid-cols-3 gap-2">
+                  {#each OS_COLUMNS as os (os.key)}
+                    {@const isSelected = selectedOs.includes(os.key)}
+                    {@const cell = getMatrixCell(item.stack.slug, item.stack.os, os.key)}
+                    {@const meta = LEVEL_META[cell.level]}
+                    {@const accessibleLabel = cell.note
+                      ? `${os.label}: ${meta.label}（${cell.note}）`
+                      : `${os.label}: ${meta.label}`}
+                    <div
+                      class={`flex flex-col items-center gap-1 rounded-[12px] px-1.5 py-2 ${isSelected ? 'bg-blurple/18' : 'bg-dark-charcoal'}`}
+                    >
+                      <span class="inline-flex flex-wrap items-center justify-center gap-1 text-[0.72rem] font-semibold text-fog">
+                        {os.label}
+                        {#if isSelected}
+                          <span class="selected-os-tag">希望</span>
+                        {/if}
+                      </span>
+                      <span
+                        role="img"
+                        class={`mark mark-${cell.level}`}
+                        aria-label={accessibleLabel}
+                        title={cell.note ?? meta.label}
+                      >
+                        {meta.symbol}
+                      </span>
+                    </div>
+                  {/each}
+                </div>
+              </section>
+
+              <section class="mobile-plan-section" aria-label="主な特徴・注意点">
+                <h4 class="mobile-section-heading">主な特徴・注意点</h4>
+                <dl class="m-0 grid gap-3 text-[0.88rem]">
+                  <div>
+                    <dt class="mb-0.5 text-[0.76rem] font-bold text-greyple">主な言語</dt>
+                    <dd class="m-0 font-semibold text-snow">{item.stack.languages.join(' / ')}</dd>
+                  </div>
+                  <div>
+                    <dt class="mb-0.5 text-[0.76rem] font-bold text-greyple">描画方式</dt>
+                    <dd class="m-0 text-fog">{item.stack.renderingLabel}</dd>
+                  </div>
+                  <div>
+                    <dt class="mb-0.5 text-[0.76rem] font-bold text-greyple">容量・メモリ傾向</dt>
+                    <dd class="m-0 text-fog">{item.stack.footprintNote}</dd>
+                  </div>
+                  <div>
+                    <dt class="mb-0.5 text-[0.76rem] font-bold text-greyple">配布・審査制約</dt>
+                    <dd class="m-0 text-fog">{item.stack.reviewConstraints}</dd>
+                  </div>
+                  <div>
+                    <dt class="mb-1 text-[0.76rem] font-bold text-greyple">強み</dt>
+                    <dd class="m-0">
+                      <ul class="m-0 grid list-none gap-1.5 p-0 text-fog">
+                        {#each item.stack.pros.slice(0, 2) as pro}
+                          <li class="grid grid-cols-[1rem_1fr] items-start gap-2">
+                            <span class="font-extrabold leading-[1.45] text-spring-green" aria-hidden="true">✓</span>
+                            <span>{pro}</span>
+                          </li>
+                        {/each}
+                      </ul>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="mb-1 text-[0.76rem] font-bold text-greyple">着手前の落とし穴</dt>
+                    <dd class="m-0">
+                      {#if item.stack.pitfalls.length === 0}
+                        <span class="text-[0.84rem] text-greyple">主要な落とし穴の登録なし</span>
+                      {:else}
+                        <ul class="m-0 grid list-none gap-2 p-0">
+                          {#each item.stack.pitfalls.slice(0, 2) as p (p.id)}
+                            <li>
+                              <span class={`badge badge-${p.severity} inline-flex rounded-[12px] px-2.5 py-1.5 leading-[1.4]`}>
+                                {severityLabel[p.severity]}: {p.title}
+                              </span>
+                            </li>
+                          {/each}
+                        </ul>
+                      {/if}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            </article>
+          {/each}
+        </div>
+
+        <!-- デスクトップ用：一体型 SaaS プライシング比較テーブル -->
         <div
           id="pricing-table-wrap"
-          class="table-wrapper"
+          class="table-wrapper desktop-pricing-view"
           tabindex="0"
           role="region"
           aria-labelledby="result-heading"
@@ -713,7 +892,7 @@
       <!-- 補足パネル -->
       <section class="page-section" aria-label="補足情報">
         <div class="rounded-[24px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-[clamp(2rem,4vw,3.5rem)]">
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-[clamp(2rem,4vw,3.5rem)]">
             <section>
               <h2 class="m-0 mb-3.5 text-[clamp(1.15rem,1.05rem+0.4vw,1.35rem)] text-snow">
                 次のアクション：3日間のスパイク検証
@@ -831,8 +1010,10 @@
 
   .summary-chip {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.2rem;
+    max-inline-size: 100%;
     padding-block: 0.4rem;
     padding-inline: 0.85rem;
     border-radius: var(--radius-pill);
@@ -1066,6 +1247,52 @@
 
   .pricing-table tbody tr:last-child .is-featured {
     border-block-end: 1px solid color-mix(in oklab, var(--color-blurple) 40%, transparent);
+  }
+
+  .mobile-plan-card {
+    display: grid;
+    gap: 1.35rem;
+    padding: 1.5rem 1.25rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background: var(--surface-app-chrome);
+    min-inline-size: 0;
+  }
+
+  .mobile-plan-card.is-featured {
+    border-color: color-mix(in oklab, var(--color-blurple) 55%, transparent);
+    border-block-start: 3px solid var(--color-blurple);
+    background: color-mix(in oklab, var(--color-blurple) 7%, var(--surface-app-chrome));
+  }
+
+  .mobile-plan-card.is-alt {
+    background: color-mix(in oklab, var(--surface-app-chrome) 84%, var(--surface-cosmic-page));
+  }
+
+  .mobile-plan-section {
+    border-block-start: 1px solid color-mix(in oklab, var(--color-snow) 9%, transparent);
+    padding-block-start: 1.15rem;
+  }
+
+  .mobile-section-heading {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-greyple);
+  }
+
+  @media (min-width: 820px) {
+    .mobile-pricing-view {
+      display: none;
+    }
+  }
+
+  @media (max-width: 819px) {
+    .desktop-pricing-view {
+      display: none;
+    }
   }
 
   @media (max-width: 760px) {

@@ -68,11 +68,11 @@
 
 <section class="mb-11" aria-label="比較フィルタ">
   <div class="flex flex-wrap gap-x-6 gap-y-5 rounded-[24px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
-    <label class="flex min-w-[11rem] flex-col gap-1.5 text-[0.86rem] font-semibold text-fog">
+    <label class="flex min-w-0 flex-1 basis-[11rem] flex-col gap-1.5 text-[0.86rem] font-semibold text-fog">
       <span>対象プラットフォーム</span>
       <select
         bind:value={osFilter}
-        class="min-h-[44px] rounded-[12px] border border-dim-grey bg-dark-charcoal px-3.5 py-2 font-sans text-[0.94rem] text-snow"
+        class="min-h-[44px] w-full max-w-full rounded-[12px] border border-dim-grey bg-dark-charcoal px-3.5 py-2 font-sans text-[0.94rem] text-snow"
       >
         <option value="">すべて</option>
         <option value="ios">iOS</option>
@@ -84,11 +84,11 @@
       </select>
     </label>
 
-    <label class="flex min-w-[11rem] flex-col gap-1.5 text-[0.86rem] font-semibold text-fog">
+    <label class="flex min-w-0 flex-1 basis-[11rem] flex-col gap-1.5 text-[0.86rem] font-semibold text-fog">
       <span>カテゴリ</span>
       <select
         bind:value={catFilter}
-        class="min-h-[44px] rounded-[12px] border border-dim-grey bg-dark-charcoal px-3.5 py-2 font-sans text-[0.94rem] text-snow"
+        class="min-h-[44px] w-full max-w-full rounded-[12px] border border-dim-grey bg-dark-charcoal px-3.5 py-2 font-sans text-[0.94rem] text-snow"
       >
         <option value="">すべて</option>
         <option value="web">Webプラットフォーム</option>
@@ -98,11 +98,11 @@
       </select>
     </label>
 
-    <label class="flex min-w-[11rem] flex-col gap-1.5 text-[0.86rem] font-semibold text-fog">
+    <label class="flex min-w-0 flex-1 basis-[11rem] flex-col gap-1.5 text-[0.86rem] font-semibold text-fog">
       <span>描画方式</span>
       <select
         bind:value={renFilter}
-        class="min-h-[44px] rounded-[12px] border border-dim-grey bg-dark-charcoal px-3.5 py-2 font-sans text-[0.94rem] text-snow"
+        class="min-h-[44px] w-full max-w-full rounded-[12px] border border-dim-grey bg-dark-charcoal px-3.5 py-2 font-sans text-[0.94rem] text-snow"
       >
         <option value="">すべて</option>
         <option value="browser">ブラウザ</option>
@@ -125,7 +125,7 @@
         ピン留め解除
       </button>
     </div>
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-6">
       {#each pinnedStacks as item (item.slug)}
         <article class="rounded-[16px] border border-snow/10 bg-dark-charcoal p-6">
           <h3 class="m-0 mb-4 text-[1.15rem]">

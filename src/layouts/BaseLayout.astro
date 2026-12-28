@@ -41,7 +41,7 @@ const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, site);
 const ogImageUrl = toAbsoluteUrl(ogImage, site);
 const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
 const appVersion = `v${pkg.version}`;
-const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
+const repoUrl = 'https://github.com/omega-takai/startapp-guide';
 ---
 
 <!doctype html>
@@ -94,19 +94,19 @@ const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
       class="sticky top-0 z-20 border-b border-snow/8 bg-cosmic-page/82 backdrop-blur-md"
       style="view-transition-name: site-header;"
     >
-      <div class="site-container flex min-h-[72px] flex-wrap items-center justify-between gap-4 py-2">
+      <div class="site-container flex min-h-[60px] flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2 sm:min-h-[72px]">
         <a
           href="/"
-          class="font-display text-[1.05rem] font-extrabold tracking-[-0.01em] uppercase text-snow no-underline hover:text-snow"
+          class="font-display text-[0.95rem] font-extrabold tracking-[-0.01em] uppercase text-snow no-underline hover:text-snow sm:text-[1.05rem]"
         >
           StartApp Guide
         </a>
-        <nav class="flex flex-wrap gap-2" aria-label="メインナビゲーション">
+        <nav class="flex flex-wrap gap-1 sm:gap-2" aria-label="メインナビゲーション">
           <a
             href="/"
             aria-current={currentPath === '/' ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-[40px] items-center rounded-[16px] border px-4 py-2 text-[0.94rem] font-medium tracking-[0.013em] no-underline transition-colors',
+              'inline-flex min-h-[36px] items-center rounded-[12px] border px-2.5 py-1.5 text-[0.82rem] font-medium tracking-[0.01em] no-underline transition-colors sm:min-h-[40px] sm:rounded-[16px] sm:px-4 sm:py-2 sm:text-[0.94rem] sm:tracking-[0.013em]',
               currentPath === '/'
                 ? 'border-void bg-snow text-void hover:text-void'
                 : 'border-transparent text-snow hover:bg-snow/10 hover:text-snow',
@@ -118,7 +118,7 @@ const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
             href="/diagnose/"
             aria-current={currentPath === '/diagnose/' ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-[40px] items-center rounded-[16px] border px-4 py-2 text-[0.94rem] font-medium tracking-[0.013em] no-underline transition-colors',
+              'inline-flex min-h-[36px] items-center rounded-[12px] border px-2.5 py-1.5 text-[0.82rem] font-medium tracking-[0.01em] no-underline transition-colors sm:min-h-[40px] sm:rounded-[16px] sm:px-4 sm:py-2 sm:text-[0.94rem] sm:tracking-[0.013em]',
               currentPath === '/diagnose/'
                 ? 'border-void bg-snow text-void hover:text-void'
                 : 'border-transparent text-snow hover:bg-snow/10 hover:text-snow',
@@ -130,7 +130,7 @@ const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
             href="/compare/"
             aria-current={currentPath === '/compare/' ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-[40px] items-center rounded-[16px] border px-4 py-2 text-[0.94rem] font-medium tracking-[0.013em] no-underline transition-colors',
+              'inline-flex min-h-[36px] items-center rounded-[12px] border px-2.5 py-1.5 text-[0.82rem] font-medium tracking-[0.01em] no-underline transition-colors sm:min-h-[40px] sm:rounded-[16px] sm:px-4 sm:py-2 sm:text-[0.94rem] sm:tracking-[0.013em]',
               currentPath === '/compare/'
                 ? 'border-void bg-snow text-void hover:text-void'
                 : 'border-transparent text-snow hover:bg-snow/10 hover:text-snow',
@@ -142,7 +142,7 @@ const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
             href="/about/"
             aria-current={currentPath === '/about/' ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-[40px] items-center rounded-[16px] border px-4 py-2 text-[0.94rem] font-medium tracking-[0.013em] no-underline transition-colors',
+              'inline-flex min-h-[36px] items-center rounded-[12px] border px-2.5 py-1.5 text-[0.82rem] font-medium tracking-[0.01em] no-underline transition-colors sm:min-h-[40px] sm:rounded-[16px] sm:px-4 sm:py-2 sm:text-[0.94rem] sm:tracking-[0.013em]',
               currentPath === '/about/'
                 ? 'border-void bg-snow text-void hover:text-void'
                 : 'border-transparent text-snow hover:bg-snow/10 hover:text-snow',
@@ -154,7 +154,7 @@ const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
       </div>
     </header>
 
-    <main id="main-content" class="site-container flex-1 pt-[clamp(3.5rem,6vw,5.5rem)] pb-[clamp(5rem,9vw,8rem)]">
+    <main id="main-content" class="site-container min-w-0 flex-1 pt-[clamp(2.75rem,6vw,5.5rem)] pb-[clamp(4.5rem,9vw,8rem)]">
       <slot />
     </main>
 
