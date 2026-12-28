@@ -14,7 +14,7 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
-  currentPath?: '/' | '/diagnose/' | '/compare/';
+  currentPath?: '/' | '/diagnose/' | '/compare/' | '/about/';
   ogType?: 'website' | 'article';
   ogImage?: string;
   ogImageAlt?: string;
@@ -138,6 +138,18 @@ const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
           >
             詳細比較
           </a>
+          <a
+            href="/about/"
+            aria-current={currentPath === '/about/' ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-[40px] items-center rounded-[16px] border px-4 py-2 text-[0.94rem] font-medium tracking-[0.013em] no-underline transition-colors',
+              currentPath === '/about/'
+                ? 'border-void bg-snow text-void hover:text-void'
+                : 'border-transparent text-snow hover:bg-snow/10 hover:text-snow',
+            ]}
+          >
+            About
+          </a>
         </nav>
       </div>
     </header>
@@ -165,6 +177,7 @@ const repoUrl = 'https://github.com/omega-takai/app-stack-selector';
               <li><a href="/" class="text-fog no-underline hover:text-snow hover:underline">対応表</a></li>
               <li><a href="/diagnose/" class="text-fog no-underline hover:text-snow hover:underline">4問診断</a></li>
               <li><a href="/compare/" class="text-fog no-underline hover:text-snow hover:underline">全候補の詳細比較</a></li>
+              <li><a href="/about/" class="text-fog no-underline hover:text-snow hover:underline">About</a></li>
             </ul>
           </div>
           <div>

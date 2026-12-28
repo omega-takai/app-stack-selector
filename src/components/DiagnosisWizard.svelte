@@ -12,6 +12,7 @@
     type DistOption,
     type OsOption,
     type ReqOption,
+    type ScoreBreakdown,
     type StackItem,
   } from '../lib/diagnose';
   import { LEVEL_META, OS_COLUMNS, getMatrixCell } from '../lib/matrix';
@@ -66,25 +67,48 @@
   const rankedItems = $derived.by(() => {
     const list: {
       stack: StackItem;
+      score: number;
       reason: string;
+      breakdown: ScoreBreakdown;
       rankLabel: string;
       variant: RankVariant;
     }[] = diagnosis.recommended.map((item, idx) => ({
       stack: item.stack,
+      score: item.score,
       reason: item.reason,
+      breakdown: item.breakdown,
       rankLabel: idx === 0 ? 'ベストマッチ' : '対抗候補',
       variant: idx === 0 ? 'primary' : 'secondary',
     }));
     if (diagnosis.runnerUp) {
       list.push({
         stack: diagnosis.runnerUp.stack,
+        score: diagnosis.runnerUp.score,
         reason: diagnosis.runnerUp.reason,
+        breakdown: diagnosis.runnerUp.breakdown,
         rankLabel: '別アプローチ',
         variant: 'runner-up',
       });
     }
     return list;
   });
+
+  const topScore = $derived(Math.max(1, ...rankedItems.map((i) => i.score)));
+  const criteriaRows = $derived(
+    rankedItems[0]?.breakdown.criteria.map((c) => ({ key: c.key, label: c.label })) ?? []
+  );
+  const referenceRows = $derived(
+    rankedItems[0]?.breakdown.referenceAxes.map((c) => ({ key: c.key, label: c.label })) ?? []
+  );
+
+  function formatPoints(pts: number): string {
+    const fixed = Number.isInteger(pts) ? `${pts}.0` : pts.toFixed(1);
+    return pts > 0 ? `+${fixed} pt` : `${fixed} pt`;
+  }
+
+  function barWidthPercent(score: number): number {
+    return Math.max(8, Math.min(100, Math.round((Math.max(0, score) / topScore) * 100)));
+  }
 
   const severityLabel: Record<string, string> = {
     critical: '致命的',
@@ -424,7 +448,7 @@
           aria-labelledby="result-heading"
         >
           <table id="pricing-compare-table" class="pricing-table">
-            <caption class="sr-only">おすすめ候補の比較表（プラットフォーム対応表・主な特徴）</caption>
+            <caption class="sr-only">おすすめ候補の比較表（順位の根拠・プラットフォーム対応表・主な特徴）</caption>
             <thead>
               <tr class="plan-info-row">
                 <th scope="col" rowspan="2" class="feature-col corner-cell">比較項目</th>
@@ -468,6 +492,94 @@
               </tr>
             </thead>
             <tbody>
+              <tr class="group-row">
+                <th scope="colgroup" colspan={rankedItems.length + 1}>順位の根拠（評価ポイント）</th>
+              </tr>
+              <tr class="score-total-row">
+                <th scope="row" class="feature-col">総合スコア</th>
+                {#each rankedItems as item (item.stack.slug)}
+                  <td class={`plan-cell ${colClassOf(item.variant)}`}>
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="font-display text-[1.15rem] font-extrabold text-snow tabular-nums">
+                        {Number.isInteger(item.score) ? `${item.score}.0` : item.score.toFixed(1)} pt
+                      </span>
+                      <span class="text-[0.74rem] font-medium text-greyple">
+                        {item.variant === 'primary' ? '1位基準' : `${barWidthPercent(item.score)}%`}
+                      </span>
+                    </div>
+                    <div class="score-track mt-2" aria-hidden="true">
+                      <div
+                        class={`score-fill ${item.variant === 'primary' ? 'is-primary' : ''}`}
+                        style={`inline-size: ${barWidthPercent(item.score)}%;`}
+                      ></div>
+                    </div>
+                  </td>
+                {/each}
+              </tr>
+              {#each criteriaRows as row (row.key)}
+                <tr class="is-selected-row">
+                  <th scope="row" class="feature-col">
+                    <span class="inline-flex flex-wrap items-center gap-2">
+                      {row.label}
+                      <span class="selected-os-tag">希望</span>
+                    </span>
+                  </th>
+                  {#each rankedItems as item (item.stack.slug)}
+                    {@const c = item.breakdown.criteria.find((x) => x.key === row.key)}
+                    {#if c}
+                      {@const meta = LEVEL_META[c.level]}
+                      <td class={`plan-cell ${colClassOf(item.variant)}`}>
+                        <div class="flex items-center justify-between gap-3">
+                          <span class="inline-flex items-center gap-2 min-w-0">
+                            <span
+                              role="img"
+                              class={`eval-mark mark-${c.level}`}
+                              aria-label={meta.label}
+                            >
+                              {meta.symbol}
+                            </span>
+                            <span class="text-[0.86rem] font-medium text-snow">{c.detail}</span>
+                          </span>
+                          <span
+                            class={`eval-points tabular-nums ${c.points > 0 ? 'is-pos' : c.points < 0 ? 'is-neg' : 'is-zero'}`}
+                          >
+                            {formatPoints(c.points)}
+                          </span>
+                        </div>
+                      </td>
+                    {/if}
+                  {/each}
+                </tr>
+              {/each}
+              {#each referenceRows as row (row.key)}
+                <tr class="reference-row">
+                  <th scope="row" class="feature-col">
+                    <span class="inline-flex flex-wrap items-center gap-2">
+                      {row.label}
+                      <span class="ref-tag">参考</span>
+                    </span>
+                  </th>
+                  {#each rankedItems as item (item.stack.slug)}
+                    {@const c = item.breakdown.referenceAxes.find((x) => x.key === row.key)}
+                    {#if c}
+                      {@const meta = LEVEL_META[c.level]}
+                      <td class={`plan-cell ${colClassOf(item.variant)}`}>
+                        <span class="inline-flex items-center gap-2">
+                          <span
+                            role="img"
+                            class={`eval-mark mark-${c.level}`}
+                            aria-label={meta.label}
+                          >
+                            {meta.symbol}
+                          </span>
+                          <span class="text-[0.86rem] text-fog">{c.detail}</span>
+                        </span>
+                      </td>
+                    {/if}
+                  {/each}
+                </tr>
+              {/each}
+
               <tr class="group-row">
                 <th scope="colgroup" colspan={rankedItems.length + 1}>プラットフォーム対応表</th>
               </tr>
@@ -518,6 +630,14 @@
                 {#each rankedItems as item (item.stack.slug)}
                   <td class={`plan-cell ${colClassOf(item.variant)}`}>
                     {item.stack.renderingLabel}
+                  </td>
+                {/each}
+              </tr>
+              <tr>
+                <th scope="row" class="feature-col">容量・メモリ傾向</th>
+                {#each rankedItems as item (item.stack.slug)}
+                  <td class={`plan-cell ${colClassOf(item.variant)}`}>
+                    {item.stack.footprintNote}
                   </td>
                 {/each}
               </tr>
@@ -864,6 +984,71 @@
     font-size: 0.7rem;
     font-weight: 700;
     line-height: 1.3;
+  }
+
+  .ref-tag {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0.1rem;
+    padding-inline: 0.45rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface-app-surface);
+    border: 1px solid var(--color-dim-grey);
+    color: var(--color-greyple);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .score-track {
+    block-size: 6px;
+    inline-size: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--surface-app-surface);
+    overflow: hidden;
+  }
+
+  .score-fill {
+    block-size: 100%;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--color-hover-blurple) 65%, var(--surface-app-surface));
+  }
+
+  .score-fill.is-primary {
+    background: var(--color-blurple);
+  }
+
+  .eval-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.65rem;
+    block-size: 1.65rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  .eval-points {
+    flex-shrink: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .eval-points.is-pos {
+    color: var(--color-spring-green);
+  }
+
+  .eval-points.is-neg {
+    color: #ff9cb8;
+  }
+
+  .eval-points.is-zero {
+    color: var(--color-greyple);
   }
 
   .pricing-table tbody tr:not(.group-row):hover .feature-col {

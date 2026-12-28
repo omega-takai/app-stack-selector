@@ -455,4 +455,36 @@ describe('diagnoseStacks', () => {
     expect(res.recommended.map((r) => r.stack.slug)).toEqual(['swift-swiftui', 'kmp-cmp']);
     expect(res.runnerUp?.stack.slug).toBe('tauri');
   });
+
+  it('breakdown.criteria の points 合計が score と厳密一致し、未選択の基礎軸が referenceAxes に入る', () => {
+    const res = diagnoseStacks(MOCK_STACKS, {
+      os: ['macos'],
+      dist: 'personal',
+      priorities: ['os-native-api'],
+      requirements: 'none',
+    });
+    const all = [...res.recommended, ...(res.runnerUp ? [res.runnerUp] : [])];
+    for (const item of all) {
+      const sum = Math.round(item.breakdown.criteria.reduce((acc, c) => acc + c.points, 0) * 10) / 10;
+      expect(sum).toBe(item.score);
+      expect(item.breakdown.criteria.map((c) => c.key)).toEqual(['os', 'dist', 'os-native-api']);
+      expect(item.breakdown.referenceAxes.map((c) => c.key)).toEqual([
+        'small-binary',
+        'single-codebase',
+      ]);
+    }
+    const [swift, tauri, electron] = all;
+    expect(swift?.breakdown.criteria.find((c) => c.key === 'os-native-api')).toMatchObject({
+      level: 'best',
+      points: 6,
+    });
+    expect(tauri?.breakdown.criteria.find((c) => c.key === 'os-native-api')).toMatchObject({
+      level: 'limited',
+      points: 2,
+    });
+    expect(electron?.breakdown.criteria.find((c) => c.key === 'os-native-api')).toMatchObject({
+      level: 'none',
+      points: 0,
+    });
+  });
 });

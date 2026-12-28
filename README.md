@@ -41,7 +41,7 @@ mise tasks              # 登録済みタスク一覧を表示
 - `src/data/questions.yaml`: 4問診断の設問・重み定義
 - `src/content.config.ts`: Astro Content Collections の Zod スキーマ定義
 - `src/lib/diagnose.ts`: 診断ロジック（クライアントサイド完結・純粋関数）
-- `src/pages/`: 静的ページ（`/`, `/diagnose/`, `/compare/`, `/options/[slug]/`）および `/data/catalog.json`
+- `src/pages/`: 静的ページ（`/`, `/diagnose/`, `/compare/`, `/about/`, `/options/[slug]/`）および `/data/catalog.json`
 
 ## データ更新ルール
 

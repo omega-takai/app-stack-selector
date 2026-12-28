@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildAboutJsonLd,
   buildCompareJsonLd,
   buildDiagnoseJsonLd,
   buildHomeJsonLd,
@@ -61,6 +62,19 @@ describe('seo helpers', () => {
     const mainEntity = graph[0].mainEntity as Record<string, unknown>;
     expect(mainEntity['@type']).toBe('ItemList');
     expect(mainEntity.numberOfItems).toBe(1);
+  });
+
+  it('buildAboutJsonLd は AboutPage と BreadcrumbList を返す', () => {
+    const doc = buildAboutJsonLd(SITE, 'StartApp Guide について');
+    expect(doc['@context']).toBe('https://schema.org');
+    const graph = doc['@graph'] as Record<string, unknown>[];
+    expect(graph.map((n) => n['@type'])).toEqual(['AboutPage', 'BreadcrumbList']);
+    expect(graph[0].url).toBe('https://example.com/about/');
+    const crumbs = graph[1].itemListElement as Record<string, unknown>[];
+    expect(crumbs.map((c) => c.item)).toEqual([
+      'https://example.com/',
+      'https://example.com/about/',
+    ]);
   });
 
   it('buildStackDetailJsonLd は TechArticle と BreadcrumbList を返す', () => {

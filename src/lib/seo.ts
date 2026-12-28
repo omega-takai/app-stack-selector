@@ -150,6 +150,30 @@ export function buildCompareJsonLd(
   };
 }
 
+/** Aboutページ用 JSON-LD */
+export function buildAboutJsonLd(site: URL, description: string): JsonLdDocument {
+  const homeUrl = toAbsoluteUrl('/', site);
+  const pageUrl = toAbsoluteUrl('/about/', site);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `About｜StartApp Guide とは | ${SITE_NAME}`,
+        description,
+        inLanguage: 'ja',
+        isPartOf: { '@id': `${homeUrl}#website` },
+      },
+      buildBreadcrumbList(site, [
+        { name: '対応表', path: '/' },
+        { name: 'About', path: '/about/' },
+      ]),
+    ],
+  };
+}
+
 /** 個別候補の詳細ページ用 JSON-LD */
 export function buildStackDetailJsonLd(
   site: URL,

@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildAboutJsonLd } from '../lib/seo';
+
+const site = Astro.site ?? new URL('https://startapp-guide.omega-playground.workers.dev');
+const description =
+  'StartApp Guide は、アプリ開発の着手直前にプラットフォーム・開発手段・言語（土台）の選定ミスを防ぐための無料・完全静的ガイドです。解決する課題・3つの機能・対象範囲と情報ポリシーを紹介します。';
+const jsonLd = buildAboutJsonLd(site, description);
+
+const pains = [
+  {
+    number: '01',
+    title: '候補が多すぎて、同じ物差しで比べられない',
+    body: 'Web・PWA・Swift・Kotlin・React Native・Flutter・KMP・Tauri・Electron など選択肢が増え続け、公式記事や個人ブログはそれぞれ立場が違うため、フラットな横並び比較に時間がかかります。',
+  },
+  {
+    number: '02',
+    title: '実装後に気づく、審査・課金・OS制約の落とし穴',
+    body: '「作ったあとに Apple 年額$99 や macOS 公証、Google Play の12人・14日テスト、iOS PWA の通知制約、WebView 間の描画差で詰まった」といった手戻りは、書き始める前の確認だけで防げます。',
+  },
+  {
+    number: '03',
+    title: '決めたあとに、AIやチームへ制約ごと伝えられない',
+    body: 'せっかく技術スタックを決めても、配布経路や落とし穴・最初に検証すべきスパイク項目を漏れなく言語化して AI コーディングツールやチームに共有するのは意外と手間がかかります。',
+  },
+];
+
+const features = [
+  {
+    step: 'STEP 01',
+    title: 'プラットフォーム対応表',
+    body: '主要11候補 × 6プラットフォーム（iOS / Android / macOS / Windows / Linux / Web）の向き不向きを、◎ / ○ / △ / × で一目で俯瞰できます。',
+    href: '/',
+    linkLabel: '対応表を見る →',
+  },
+  {
+    step: 'STEP 02',
+    title: '4問診断と順位の根拠',
+    body: '対象OS・配布経路（配信あり／自分専用）・重視点・端末要件の4問に答えるだけで、上位3案とスコア内訳（希望条件の適合度・基礎トレードオフ軸）を透明に提示します。',
+    href: '/diagnose/',
+    linkLabel: '4問診断を試す →',
+  },
+  {
+    step: 'STEP 03',
+    title: '詳細比較とAI依頼プロンプト',
+    body: '3軸フィルタや2候補ピン留め比較に加え、各詳細ページで落とし穴の対処法・3日間スパイク項目・回答内容を反映した AI 依頼用プロンプトをそのままコピーできます。',
+    href: '/compare/',
+    linkLabel: '詳細比較を見る →',
+  },
+];
+---
+
+<BaseLayout
+  title="About｜StartApp Guide とは"
+  description={description}
+  currentPath="/about/"
+  ogType="website"
+  jsonLd={jsonLd}
+>
+  <section class="hero-glow max-w-[50rem] pt-[clamp(1rem,3vw,2rem)] pb-[clamp(1.5rem,3vw,2.5rem)]">
+    <p class="eyebrow">ABOUT STARTAPP GUIDE</p>
+    <h1>書き始める前の「土台選び」を、迷わず決める。</h1>
+    <p class="lead">
+      StartApp Guide は、アプリ開発の着手直前に「どのプラットフォーム・開発手段・言語で作るべきか」を短時間で整理し、手戻りなく最初の一歩へ進むための無料・完全静的ガイドです。
+    </p>
+  </section>
+
+  <section class="page-section" aria-labelledby="pains-heading">
+    <p class="eyebrow">PROBLEMS WE SOLVE</p>
+    <h2 id="pains-heading">解決する3つのペイン</h2>
+    <p class="lead">
+      個人開発でもチーム開発でも、いちばんコストが高いのは「コードを書いたあとの土台のやり直し」です。
+    </p>
+    <div class="mt-9 grid grid-cols-1 gap-6 md:grid-cols-3">
+      {
+        pains.map((item) => (
+          <article class="card flex flex-col gap-3.5">
+            <span class="font-display text-[0.82rem] font-extrabold tracking-[0.06em] text-hover-blurple tabular-nums">
+              PAIN {item.number}
+            </span>
+            <h3 class="m-0 text-[1.15rem] leading-[1.35] text-snow">{item.title}</h3>
+            <p class="m-0 text-[0.94rem] leading-[1.7] text-fog">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="features-heading">
+    <p class="eyebrow">HOW IT WORKS</p>
+    <h2 id="features-heading">StartApp Guide でできること</h2>
+    <p class="lead">
+      俯瞰して当たりをつけ、条件で絞り込み、最後はそのまま着手できるプロンプトまでつなげます。
+    </p>
+    <div class="mt-9 grid grid-cols-1 gap-6 md:grid-cols-3">
+      {
+        features.map((item) => (
+          <article class="card flex flex-col gap-3.5">
+            <span class="font-display text-[0.82rem] font-extrabold tracking-[0.06em] text-spring-green tabular-nums">
+              {item.step}
+            </span>
+            <h3 class="m-0 text-[1.15rem] leading-[1.35] text-snow">{item.title}</h3>
+            <p class="m-0 flex-1 text-[0.94rem] leading-[1.7] text-fog">{item.body}</p>
+            <div class="pt-2">
+              <a href={item.href} class="section-link">{item.linkLabel}</a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="policy-heading">
+    <p class="eyebrow">SCOPE &amp; POLICY</p>
+    <h2 id="policy-heading">対象範囲と情報の鮮度ポリシー</h2>
+    <div class="mt-9 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div class="rounded-[24px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
+        <h3 class="mb-4 text-[1.2rem] text-snow">扱う範囲・あえて扱わない範囲</h3>
+        <dl class="m-0 grid gap-5 text-[0.94rem] leading-[1.7]">
+          <div>
+            <dt class="mb-1.5 font-bold text-spring-green">扱う範囲（土台レベル）</dt>
+            <dd class="m-0 text-fog">
+              Web・PWA、OSネイティブ（Swift / Kotlin）、モバイルクロスPF（React Native / Flutter / KMP / Capacitor）、デスクトップ系（Tauri v2 / Electron / Wails v3）の選定と配布・審査制約。
+            </dd>
+          </div>
+          <div class="border-t border-dim-grey/65 pt-5">
+            <dt class="mb-1.5 font-bold text-greyple">あえて扱わない範囲</dt>
+            <dd class="m-0 text-fog">
+              個別のWebフレームワーク選定（Next.js / Nuxt / Astro など）、DB・クラウドインフラ・周辺ライブラリの比較。土台が決まった後に検討すべき領域と明確に切り分けています。
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rounded-[24px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
+        <h3 class="mb-4 text-[1.2rem] text-snow">信頼性と鮮度へのこだわり</h3>
+        <ul class="m-0 grid gap-3.5 pl-5 text-[0.94rem] leading-[1.7] text-fog">
+          <li>
+            <strong class="text-snow">一次情報ベース：</strong>公式ドキュメントや公式ブログを根拠URLとして全候補に記録しています。
+          </li>
+          <li>
+            <strong class="text-snow">180日鮮度チェック：</strong>すべてのデータに最終確認日を付与し、CIと定期ワークフローで期限切れを自動検知しています。
+          </li>
+          <li>
+            <strong class="text-snow">配信あり／自分専用の書き分け：</strong>ストア公開時のコストや審査要件と、自分だけで使う場合の無料・ローカル運用を分けて説明しています。
+          </li>
+          <li>
+            <strong class="text-snow">ログイン不要・完全静的：</strong>診断回答や比較状態はブラウザ内とURLクエリだけで完結し、入力データをサーバーへ送信しません。
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" aria-label="次のアクション">
+    <div class="flex flex-col items-center rounded-[24px] border border-blurple/45 bg-not-quite-black p-[clamp(2.25rem,4vw,3.5rem)] text-center">
+      <p class="eyebrow">GET STARTED</p>
+      <h2 class="mb-4 max-w-[30ch]">さっそく、あなたの条件に合う土台を見つけよう。</h2>
+      <p class="lead mb-8 max-w-[50ch]">
+        4問選ぶだけで順位の根拠と落とし穴まで整理できます。まずは全体の対応表から眺めてみるのもおすすめです。
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="/diagnose/" class="btn btn-primary btn-cta">4問診断へ</a>
+        <a href="/" class="btn btn-secondary">対応表を見る</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

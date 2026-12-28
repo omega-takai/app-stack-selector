@@ -46,11 +46,27 @@ export interface DiagnosisAnswers {
   requirements: ReqOption;
 }
 
+export interface EvaluationCriterion {
+  key: string;
+  label: string;
+  level: SupportLevel;
+  detail: string;
+  points: number;
+  selected: boolean;
+}
+
+export interface ScoreBreakdown {
+  criteria: EvaluationCriterion[];
+  referenceAxes: EvaluationCriterion[];
+  maxPossibleScore: number;
+}
+
 export interface ScoredStack {
   stack: StackItem;
   score: number;
   priorityMatches: number;
   reason: string;
+  breakdown: ScoreBreakdown;
 }
 
 export interface DiagnosisResult {
@@ -161,14 +177,11 @@ const MATRIX_LEVEL_SCORE: Record<SupportLevel, number> = {
   none: -6,
 };
 
-function calcOsFitAndSpecificity(stack: StackItem, selectedOs: OsOption[]): number {
-  if (selectedOs.length === 0) return 0;
+const REFERENCE_AXIS_KEYS = ['os-native-api', 'small-binary', 'single-codebase'] as const;
 
-  const levels = selectedOs.map((o) => getMatrixCell(stack.slug, stack.os, o).level);
-  const osFitScore =
-    levels.reduce((sum, level) => sum + MATRIX_LEVEL_SCORE[level], 0) / selectedOs.length;
-  const allBest = levels.every((level) => level === 'best');
+const round1 = (n: number): number => Math.round(n * 10) / 10;
 
+function getOsFlags(selectedOs: OsOption[]) {
   const isAppleOnly = selectedOs.every((o) => o === 'ios' || o === 'macos');
   const isAndroidOnly = selectedOs.length === 1 && selectedOs[0] === 'android';
   const isWebOnly = selectedOs.length === 1 && selectedOs[0] === 'web';
@@ -177,60 +190,187 @@ function calcOsFitAndSpecificity(stack: StackItem, selectedOs: OsOption[]): numb
   );
   const isMobileBoth =
     selectedOs.length === 2 && selectedOs.includes('ios') && selectedOs.includes('android');
+  return { isAppleOnly, isAndroidOnly, isWebOnly, isDesktopOnly, isMobileBoth };
+}
+
+function calcOsFitAndSpecificity(
+  stack: StackItem,
+  selectedOs: OsOption[]
+): { score: number; level: SupportLevel; detail: string } {
+  if (selectedOs.length === 0) return { score: 0, level: 'good', detail: '指定なし' };
+
+  const levels = selectedOs.map((o) => getMatrixCell(stack.slug, stack.os, o).level);
+  const osFitScore =
+    levels.reduce((sum, level) => sum + MATRIX_LEVEL_SCORE[level], 0) / selectedOs.length;
+  const allBest = levels.every((level) => level === 'best');
+  const hasNone = levels.some((level) => level === 'none');
+  const hasLimited = levels.some((level) => level === 'limited');
+
+  const { isAppleOnly, isAndroidOnly, isWebOnly, isDesktopOnly, isMobileBoth } =
+    getOsFlags(selectedOs);
 
   let specificityBonus = 0;
+  let detail = '希望OSに対応';
   if (isAppleOnly && stack.category === 'native' && allBest) {
     specificityBonus = 3.0;
+    detail = 'OS公式ネイティブ';
   } else if (isAndroidOnly && stack.category === 'native' && allBest) {
     specificityBonus = 3.0;
+    detail = 'OS公式ネイティブ';
   } else if (isWebOnly && stack.category === 'web') {
     specificityBonus = 3.0;
+    detail = 'Webネイティブ';
   } else if (isDesktopOnly && stack.category === 'desktop' && allBest) {
     specificityBonus = 1.5;
+    detail = 'デスクトップ特化';
   } else if (isMobileBoth && stack.category === 'cross-mobile') {
     specificityBonus = 2.0;
+    detail = 'モバイル両OSクロスPF';
+  } else if (hasNone) {
+    detail = '一部未対応あり';
+  } else if (allBest) {
+    detail = '希望OSに最適';
+  } else if (hasLimited) {
+    detail = '一部制約あり';
   }
 
-  return osFitScore + specificityBonus;
+  const level: SupportLevel = hasNone
+    ? 'none'
+    : allBest
+      ? 'best'
+      : hasLimited
+        ? 'limited'
+        : 'good';
+
+  return { score: osFitScore + specificityBonus, level, detail };
+}
+
+function evaluateAxis(
+  stack: StackItem,
+  key: string
+): { level: SupportLevel; detail: string; effectiveVal: number } {
+  if (key === 'small-binary') {
+    const effectiveVal =
+      (stack.scoreTags['small-binary'] ?? 0) + (stack.scoreTags['low-peak-ram'] ?? 0) * 0.5;
+    if (effectiveVal >= 3) return { level: 'best', detail: '軽量・省メモリ', effectiveVal };
+    if (effectiveVal >= 1.5) return { level: 'good', detail: '比較的軽量', effectiveVal };
+    if (effectiveVal > 0) return { level: 'limited', detail: '標準的', effectiveVal };
+    return { level: 'none', detail: '重め・要確認', effectiveVal };
+  }
+
+  const val = stack.scoreTags[key] ?? 0;
+  if (val >= 3) return { level: 'best', detail: '強い適性', effectiveVal: val };
+  if (val === 2) return { level: 'good', detail: '好相性', effectiveVal: val };
+  if (val === 1) return { level: 'limited', detail: '部分対応', effectiveVal: val };
+  if (val === 0) return { level: 'none', detail: '非特化', effectiveVal: val };
+  return { level: 'none', detail: '不向き', effectiveVal: val };
 }
 
 function scoreCandidates(candidates: StackItem[], answers: DiagnosisAnswers): ScoredStack[] {
-  const scored = candidates.map((stack) => {
-    const osScore = calcOsFitAndSpecificity(stack, answers.os);
+  const selectedPrios = answers.priorities.slice(0, 2);
+  const selectedPrioSet = new Set(selectedPrios);
 
-    let prioScore = 0;
+  const scored: ScoredStack[] = candidates.map((stack) => {
+    const criteria: EvaluationCriterion[] = [];
+
+    const osEval = calcOsFitAndSpecificity(stack, answers.os);
+    if (answers.os.length > 0) {
+      criteria.push({
+        key: 'os',
+        label: '希望OSへの特化度',
+        level: osEval.level,
+        detail: osEval.detail,
+        points: round1(osEval.score),
+        selected: true,
+      });
+    }
+
+    const distMatched = Boolean(answers.dist && stack.distributionModes.includes(answers.dist));
+    const distFit = distMatched ? 1 : 0;
+    if (answers.dist) {
+      const iosSevenDayNote =
+        distMatched &&
+        answers.dist === 'personal' &&
+        answers.os.includes('ios') &&
+        stack.category !== 'web';
+      criteria.push({
+        key: 'dist',
+        label: '配布経路との適合',
+        level: !distMatched ? 'none' : iosSevenDayNote ? 'limited' : 'best',
+        detail: !distMatched
+          ? '要件緩和により表示'
+          : iosSevenDayNote
+            ? '可（iOSは7日署名制限）'
+            : '適合',
+        points: round1(2 * distFit),
+        selected: true,
+      });
+    }
+
     let priorityMatches = 0;
     const matchedPrios: string[] = [];
 
-    for (const prio of answers.priorities.slice(0, 2)) {
-      const val = stack.scoreTags[prio] ?? 0;
-      prioScore += val;
+    for (const prio of selectedPrios) {
+      const rawVal = stack.scoreTags[prio] ?? 0;
+      const axis = evaluateAxis(stack, prio);
       // 強い適性（2以上）のときだけ「好相性」としてカウント・理由表示する
-      if (val >= 2) {
+      if (rawVal >= 2) {
         priorityMatches += 1;
         matchedPrios.push(prio);
       }
-      if (prio === 'small-binary') {
-        prioScore += (stack.scoreTags['low-peak-ram'] ?? 0) * 0.5;
-      }
+      criteria.push({
+        key: prio,
+        label: PRIORITY_LABELS[prio] ?? prio,
+        level: axis.level,
+        detail: axis.detail,
+        points: round1(2 * axis.effectiveVal),
+        selected: true,
+      });
     }
 
-    const distFit = answers.dist && stack.distributionModes.includes(answers.dist) ? 1 : 0;
-    let reqFit = 0;
-    if (answers.requirements === 'local-resident') {
-      reqFit = (stack.scoreTags['offline-heavy'] ?? 0) >= 2 ? 1 : 0;
-    } else if (answers.requirements === 'hardware-push') {
-      reqFit = (stack.scoreTags['hardware-api'] ?? 0) >= 2 ? 1 : 0;
-    } else {
-      reqFit = 0.5;
+    if (answers.requirements !== 'none') {
+      const tagKey =
+        answers.requirements === 'local-resident' ? 'offline-heavy' : 'hardware-api';
+      const val = stack.scoreTags[tagKey] ?? 0;
+      const reqFit = val >= 2 ? 1 : 0;
+      criteria.push({
+        key: 'req',
+        label:
+          answers.requirements === 'local-resident'
+            ? 'ローカル操作・常駐'
+            : '端末連携・確実な通知',
+        level: val >= 3 ? 'best' : val >= 2 ? 'good' : val >= 1 ? 'limited' : 'none',
+        detail: val >= 3 ? '標準対応' : val >= 2 ? '対応' : val >= 1 ? '制約あり' : '不向き',
+        points: round1(1 * reqFit),
+        selected: true,
+      });
     }
 
-    const score = Math.round((osScore + 2 * prioScore + 2 * distFit + 1 * reqFit) * 10) / 10;
+    const referenceAxes: EvaluationCriterion[] = REFERENCE_AXIS_KEYS.filter(
+      (key) => !selectedPrioSet.has(key)
+    ).map((key) => {
+      const axis = evaluateAxis(stack, key);
+      return {
+        key,
+        label: PRIORITY_LABELS[key] ?? key,
+        level: axis.level,
+        detail: axis.detail,
+        points: 0,
+        selected: false,
+      };
+    });
+
+    const score = round1(criteria.reduce((sum, c) => sum + c.points, 0));
     return {
       stack,
       score,
       priorityMatches,
       reason: buildReason(stack, answers, matchedPrios),
+      breakdown: {
+        criteria,
+        referenceAxes,
+        maxPossibleScore: 1,
+      },
     };
   });
 
@@ -242,6 +382,11 @@ function scoreCandidates(candidates: StackItem[], answers: DiagnosisAnswers): Sc
     if (a.stack.order !== b.stack.order) return a.stack.order - b.stack.order;
     return a.stack.name.localeCompare(b.stack.name, 'en');
   });
+
+  const maxScore = Math.max(1, scored[0]?.score ?? 1);
+  for (const item of scored) {
+    item.breakdown.maxPossibleScore = maxScore;
+  }
 
   return scored;
 }
