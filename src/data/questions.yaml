@@ -1,0 +1,105 @@
+- id: os
+  order: 1
+  text: Q1. 対象プラットフォーム（OS / Web）はどれですか？
+  hint: 対応させたいプラットフォームをすべて選んでください（複数選択可・未選択でも次へ進めます）
+  selectionType: multi
+  options:
+    - value: ios
+      label: iOS
+    - value: android
+      label: Android
+    - value: macos
+      label: macOS
+    - value: windows
+      label: Windows
+    - value: linux
+      label: Linux
+    - value: web
+      label: Web（ブラウザ）
+
+- id: dist
+  order: 2
+  text: Q2. 主な配布経路はどう想定していますか？
+  hint: 想定している届け方を1つ選んでください（未定・不問でも診断できます）
+  selectionType: single
+  options:
+    - value: any
+      label: こだわらない・未定
+      description: 配布経路では絞り込まず、対象OSや重視点から候補を出す
+    - value: url
+      label: URL共有（ブラウザ公開・審査なし）
+      description: Web公開してすぐ使わせたい・ストア手数料を避けたい
+    - value: store
+      label: アプリストア配布（App Store / Google Play等）
+      description: ストア検索からの流入やアプリ内課金を使いたい
+    - value: direct
+      label: 直接配布（DMG / インストーラ / 社内配布）
+      description: 公式サイトからダウンロード配布や常駐ツールとして届けたい
+    - value: homebrew
+      label: パッケージマネージャ配布（Homebrew / winget 等）
+      description: Homebrew Cask や winget 経由で開発者・PCユーザーに届けたい
+    - value: oss
+      label: OSS・ソース配布（GitHub公開）
+      description: GitHub Releases やソースコード公開でコミュニティ向けに配布したい
+    - value: personal
+      label: 配布なし・自分専用（ローカル実行・個人利用）
+      description: 自分だけで使うアプリ。審査や公証なしでローカルで動かしたい
+
+- id: priority
+  order: 3
+  text: Q3. 開発で特に重視するポイントは？（最大2つ）
+  hint: 特に重視したい軸を最大2つまで選んでください（未選択でも次へ進めます）
+  selectionType: multi
+  maxSelect: 2
+  options:
+    - value: small-binary
+      label: 軽さ・配布サイズ・省リソース
+      weights:
+        small-binary: 3
+        low-peak-ram: 2
+    - value: single-codebase
+      label: 単一コードベース・開発コスト最小化
+      weights:
+        single-codebase: 3
+    - value: os-native-api
+      label: OS最新UI・深いシステム統合
+      weights:
+        os-native-api: 3
+    - value: web-skill
+      label: 既存のWeb / TypeScriptスキル活用
+      weights:
+        web-skill: 3
+    - value: swift-skill
+      label: 既存のSwift / Apple開発スキル活用
+      weights:
+        swift-skill: 3
+    - value: kotlin-skill
+      label: 既存のKotlin / Androidスキル活用
+      weights:
+        kotlin-skill: 3
+    - value: rust-skill
+      label: Rustバックエンド・安全性活用
+      weights:
+        rust-skill: 3
+    - value: go-skill
+      label: Goバックエンド・開発速度活用
+      weights:
+        go-skill: 3
+
+- id: requirements
+  order: 4
+  text: Q4. 端末固有機能・オフライン要件はありますか？
+  hint: 該当するものがあれば選んでください（「特になし」以外を選ぶとWeb・PWAは原則除外されます）
+  selectionType: single
+  options:
+    - value: none
+      label: 特になし / 軽度なオフラインキャッシュのみ
+    - value: local-resident
+      label: ローカルファイル直接操作・常駐（メニューバー等）が必須
+      weights:
+        offline-heavy: 2
+    - value: hardware-push
+      label: Bluetooth・NFC・USB連携、またはiOSでの確実なPush通知・ウィジェット必須
+      weights:
+        hardware-api: 2
+        os-native-api: 1

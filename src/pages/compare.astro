@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompareExplorer, { type CompareStackItem } from '../components/CompareExplorer.svelte';
+import { buildCompareJsonLd } from '../lib/seo';
+
+const rawStacks = await getCollection('stacks');
+const stacks: CompareStackItem[] = rawStacks
+  .filter((entry) => !entry.data.deprecated)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((s) => ({
+    slug: s.id,
+    name: s.data.name,
+    category: s.data.category,
+    categoryLabel: s.data.categoryLabel,
+    languages: s.data.languages,
+    os: s.data.os,
+    rendering: s.data.rendering,
+    renderingLabel: s.data.renderingLabel,
+    footprintNote: s.data.footprintNote,
+    reviewConstraints: s.data.reviewConstraints,
+    pros: s.data.pros,
+    cons: s.data.cons,
+  }));
+
+const site = Astro.site ?? new URL('https://example.com');
+const description = `アプリ開発の土台全${stacks.length}候補を、対象プラットフォーム・カテゴリ・描画方式で絞り込み比較。言語・容量傾向・配布制約の違いを確認し、2候補をピン留めして並べて検討できます。`;
+const jsonLd = buildCompareJsonLd(
+  site,
+  description,
+  stacks.map((s) => ({ name: s.name, slug: s.slug }))
+);
+---
+
+<BaseLayout
+  title={`全${stacks.length}候補の詳細比較｜言語・描画方式・容量・配布制約`}
+  description={description}
+  currentPath="/compare/"
+  ogType="website"
+  jsonLd={jsonLd}
+>
+  <section class="mb-11 max-w-[46rem]">
+    <p class="eyebrow">FULL COMPARISON</p>
+    <h1>全{stacks.length}候補の詳細比較</h1>
+    <p class="lead">
+      対象プラットフォーム・カテゴリ・描画方式で絞り込み、気になる2候補をピン留めして並べて確認できます。
+    </p>
+  </section>
+
+  <CompareExplorer client:load stacks={stacks} />
+</BaseLayout>

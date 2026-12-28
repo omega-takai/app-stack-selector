@@ -1,0 +1,89 @@
+- id: ios-pwa-limits
+  title: iOS PWAの導線障壁と機能制約
+  severity: warning
+  oneLineSummary: iOSのPWA通知は「ホーム画面に追加」が必須で、SNS/LINE内ブラウザからは追加できない。
+  triggerCondition: Safari閲覧のままWeb PushやBluetooth/NFC/USB連携、汎用バックグラウンド同期に依存する設計。
+  mitigation: ホーム画面追加の案内導線を用意する。通知到達率や端末ハードウェア連携が中核ならストアアプリを選ぶ。
+  lastVerifiedAt: 2026-12-28
+  sourceUrls:
+    - https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/
+    - https://webkit.org/blog/16574/webkit-features-in-safari-18-4/
+    - https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/
+
+- id: webview-diff-and-peak-ram
+  title: OS標準WebViewの描画差と負荷時ピークメモリ
+  severity: warning
+  oneLineSummary: Tauri/Wailsは配布サイズ・待機メモリが極軽量だが、負荷時ピークメモリは約470〜480MBのWebView帯になる。
+  triggerCondition: OS別（WKWebView/WebView2/WebKitGTK）のCSS・JS挙動差や高負荷時メモリ上限を未検証のまま進める場合。
+  mitigation: 全対象OSでの実機描画検証を組み込む。ピークメモリ150MB以下が絶対条件ならネイティブGUIを検討する。
+  lastVerifiedAt: 2026-12-28
+  sourceUrls:
+    - https://v2.tauri.app/start/
+    - https://v2.tauri.app/reference/webview-versions/
+    - https://v2.wails.io/docs/introduction/
+
+- id: electron-footprint
+  title: ElectronのChromium同梱による容量・待機RAM増
+  severity: info
+  oneLineSummary: OS間で描画が完全一致する代わりに、配布容量80〜200MB・待機RAM150〜400MB・起動1〜5秒が前提になる。
+  triggerCondition: メニューバー常駐ユーティリティや個人向け軽量ツールで導入率・省リソースを重視する場合。
+  mitigation: 描画完全一致とNode.jsエコシステムを優先するならElectron、常駐軽さ優先ならTauri/Wailsを選ぶ。
+  lastVerifiedAt: 2026-12-28
+  sourceUrls:
+    - https://electronjs.org/docs/latest/
+
+- id: apple-fee-sandbox-notarization
+  title: Apple年額$99・macOS公証とApp Sandboxの壁
+  severity: critical
+  oneLineSummary: 第三者へ配信する場合はApple年額$99が必要（Mac直販も公証が事実上必須）。自分用Macのローカル利用なら無料・公証不要だが、iOS実機の無料署名は7日で切れる。
+  triggerCondition: App Store / Mac App Store 公開や第三者向けDMG配布を行う場合（自分用Macでのローカル実行のみなら発生しない）。
+  mitigation: 第三者配布の開発ツール系はストア外直販（Hardened Runtime＋Notarization）で設計。自分専用Macならローカルビルドで無料利用可、iOSで継続利用するなら年額$99登録かWeb/PWAを選ぶ。
+  lastVerifiedAt: 2026-12-28
+  sourceUrls:
+    - https://developer.apple.com/get-started/
+    - https://developer.apple.com/jp/app-store/small-business-program/
+    - https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution
+
+- id: google-play-closed-testing
+  title: Google Play個人アカウントの12人・14日テスト要件
+  severity: critical
+  oneLineSummary: Google Playへ公開（配信）する場合、個人アカウントは12人・連続14日間のクローズドテストが必須。自分用APKの直接インストールなら不要。
+  triggerCondition: 個人開発でGoogle Play本番公開を目指す場合（自分用端末へのUSB/APKインストールのみなら発生しない）。
+  mitigation: Play公開時は開発初期からテスター12名確保か法人アカウント・Web/PWA先行公開を併用。自分専用ならAPKサイドロードで無料・審査なしで完結できる。
+  lastVerifiedAt: 2026-12-28
+  sourceUrls:
+    - https://support.google.com/googleplay/android-developer/answer/6112435?hl=en
+    - https://support.google.com/googleplay/android-developer/answer/14151465?hl=en
+
+- id: japan-store-fee-and-os-share
+  title: 日本のスマホ新法後の手数料とOSシェア拮抗
+  severity: info
+  oneLineSummary: 日本はAndroid 54.1%・iPhone 45.6%と拮抗。スマホ新法後も代替決済/外部リンクに15〜21%の手数料が残る。
+  triggerCondition: 一般消費者向けアプリを片OSのみで計画する、または外部決済なら手数料0%になると誤算する場合。
+  mitigation: 一般向けは初期から両OS対応を前提とし、収益性重視ならWeb/PWA完結やアプリ外Webストア課金を検討する。
+  lastVerifiedAt: 2026-12-28
+  sourceUrls:
+    - https://developer.apple.com/jp/app-store/small-business-program/
+
+- id: os-design-and-tracking-lag
+  title: OS最新UI義務化とクロスPFの追従ラグ
+  severity: warning
+  oneLineSummary: iOS 27/macOS 27でLiquid Glassが完全義務化。独自描画系やデスクトップ派生版はOS刷新への追従待ちが発生する。
+  triggerCondition: OS最新デザイン・Siri AI（App Intents）への初日対応が必須、またはRN Windows/macOSを長期主力にする場合。
+  mitigation: OS最先端体験が核ならSwiftUI/Composeを選び、独自ブランドUI重視ならFlutter等と割り切る。
+  lastVerifiedAt: 2026-12-28
+  sourceUrls:
+    - https://developer.apple.com/jp/documentation/swiftui
+    - https://docs.flutter.dev/reference/supported-platforms
+
+- id: mobile-maturity-gap
+  title: KMP Web・Tauri/Wailsモバイルの成熟度差
+  severity: warning
+  oneLineSummary: Compose for WebはBeta、Tauri v2モバイルやWails v3モバイル（EXPERIMENTAL）は商用実績・テスト基盤が途上。
+  triggerCondition: デスクトップ主体の基盤でそのまま本格的な商用iOS/Androidアプリまで完結させようとする場合。
+  mitigation: 商用モバイル主力はSwift/Kotlin/RN/Flutter/KMP(iOS・Android)から選び、デスクトップ用途と切り分ける。
+  lastVerifiedAt: 2026-12-28
+  sourceUrls:
+    - https://blog.jetbrains.com/kotlin/2025/09/compose-multiplatform-1-9-0-compose-for-web-beta/
+    - https://v2.tauri.app/blog/tauri-20/
+    - https://v2.wails.io/docs/guides/mobile

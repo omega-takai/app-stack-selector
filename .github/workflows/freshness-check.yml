@@ -1,0 +1,19 @@
+name: Weekly Freshness & Link Check
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+jobs:
+  links-and-freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - name: Check data freshness (180 days threshold)
+        run: mise run freshness
+      - name: Check external links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress --accept 200,204,206,429 './src/content/stacks/*.md' './src/data/pitfalls.yaml'

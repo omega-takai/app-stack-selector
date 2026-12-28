@@ -1,0 +1,201 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PitfallBadge from '../../components/PitfallBadge.astro';
+import SpikeGuide from '../../components/SpikeGuide.astro';
+import AiPromptBox from '../../components/AiPromptBox.svelte';
+import type { PromptStackInput } from '../../lib/prompt';
+import { buildStackDetailJsonLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const stacks = await getCollection('stacks');
+  return stacks.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const resolvedPitfalls = await getEntries(entry.data.pitfalls);
+if (resolvedPitfalls.some((p) => !p)) {
+  throw new Error(`Unresolved pitfall reference in stack "${entry.id}"`);
+}
+
+const promptStackData: PromptStackInput = {
+  name: entry.data.name,
+  categoryLabel: entry.data.categoryLabel,
+  languages: entry.data.languages,
+  os: entry.data.os,
+  renderingLabel: entry.data.renderingLabel,
+  distribution: entry.data.distribution,
+  reviewConstraints: entry.data.reviewConstraints,
+  pitfalls: resolvedPitfalls.map((p) => ({
+    severity: p.data.severity,
+    title: p.data.title,
+    oneLineSummary: p.data.oneLineSummary,
+    mitigation: p.data.mitigation,
+  })),
+  spikeFocus: entry.data.spikeFocus,
+};
+
+const OS_LABEL: Record<string, string> = {
+  ios: 'iOS',
+  android: 'Android',
+  windows: 'Windows',
+  macos: 'macOS',
+  linux: 'Linux',
+  web: 'Web',
+};
+
+const site = Astro.site ?? new URL('https://example.com');
+const osLabels = entry.data.os.map((o) => OS_LABEL[o] ?? o);
+const verifiedDate = entry.data.lastVerifiedAt.toISOString().slice(0, 10);
+const description = `${entry.data.tagline} 対応: ${osLabels.join('・')} / 言語: ${entry.data.languages.join('・')}。強み・注意点・着手前の落とし穴とAI依頼プロンプトを整理。`;
+const jsonLd = buildStackDetailJsonLd(site, {
+  slug: entry.id,
+  name: entry.data.name,
+  categoryLabel: entry.data.categoryLabel,
+  description,
+  osLabels,
+  lastVerifiedAt: verifiedDate,
+  sourceUrls: entry.data.sourceUrls,
+});
+---
+
+<BaseLayout
+  title={`${entry.data.name} の特徴・制約・落とし穴とAI依頼プロンプト`}
+  description={description}
+  ogType="article"
+  noindex={entry.data.deprecated}
+  modifiedTime={verifiedDate}
+  jsonLd={jsonLd}
+>
+  <nav class="mb-8 flex flex-wrap items-center gap-3 text-[0.9rem] text-greyple" aria-label="パンくずリスト">
+    <a href="/" class="text-fog no-underline hover:text-snow hover:underline">← 対応表</a>
+    <span aria-hidden="true">/</span>
+    <a href="/diagnose/" class="text-fog no-underline hover:text-snow hover:underline">4問診断</a>
+    <span aria-hidden="true">/</span>
+    <a href="/compare/" class="text-fog no-underline hover:text-snow hover:underline">詳細比較</a>
+  </nav>
+
+  {
+    entry.data.deprecated && (
+      <aside
+        class="mb-8 grid gap-3 rounded-[16px] border border-ember-orange/55 border-l-4 border-l-ember-orange bg-not-quite-black p-6"
+        role="note"
+      >
+        <p class="m-0 font-bold text-snow">この項目は統合版から分割済み（非推奨）です</p>
+        {entry.data.migrationNote && (
+          <p class="m-0 text-[0.94rem] leading-[1.65] text-fog">{entry.data.migrationNote}</p>
+        )}
+        {entry.id === 'web-pwa' && (
+          <div class="mt-1 flex flex-wrap gap-3">
+            <a href="/options/web/" class="btn btn-primary">Web（ブラウザ）を見る</a>
+            <a href="/options/pwa/" class="btn btn-secondary">PWA を見る</a>
+          </div>
+        )}
+      </aside>
+    )
+  }
+
+  <header class="rounded-[24px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
+    <div class="mb-5 flex flex-wrap gap-2">
+      <span class="badge badge-accent">{entry.data.categoryLabel}</span>
+      {entry.data.os.map((o) => <span class="badge badge-os">{OS_LABEL[o] ?? o}</span>)}
+    </div>
+    <h1 style={`view-transition-name: stack-title-${entry.id};`}>{entry.data.name}</h1>
+    <p class="lead">{entry.data.tagline}</p>
+
+    <div class="mt-7">
+      <a href="#ai-prompt" class="btn btn-primary">AI依頼プロンプトへ ↓</a>
+    </div>
+
+    <dl class="m-0 mt-10 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-8 gap-y-6 border-t border-dim-grey/65 pt-8">
+      <div>
+        <dt class="mb-1 text-[0.78rem] font-bold text-greyple">主な言語</dt>
+        <dd class="m-0 text-[0.95rem] leading-[1.6] text-snow">{entry.data.languages.join(' / ')}</dd>
+      </div>
+      <div>
+        <dt class="mb-1 text-[0.78rem] font-bold text-greyple">描画方式</dt>
+        <dd class="m-0 text-[0.95rem] leading-[1.6] text-snow">{entry.data.renderingLabel}</dd>
+      </div>
+      <div>
+        <dt class="mb-1 text-[0.78rem] font-bold text-greyple">配布経路</dt>
+        <dd class="m-0 text-[0.95rem] leading-[1.6] text-snow">{entry.data.distribution}</dd>
+      </div>
+      <div>
+        <dt class="mb-1 text-[0.78rem] font-bold text-greyple">容量・メモリ傾向</dt>
+        <dd class="m-0 text-[0.95rem] leading-[1.6] text-snow">{entry.data.footprintNote}</dd>
+      </div>
+      <div>
+        <dt class="mb-1 text-[0.78rem] font-bold text-greyple">審査・配布制約</dt>
+        <dd class="m-0 text-[0.95rem] leading-[1.6] text-snow">{entry.data.reviewConstraints}</dd>
+      </div>
+      <div>
+        <dt class="mb-1 text-[0.78rem] font-bold text-greyple">最終確認日</dt>
+        <dd class="m-0 text-[0.95rem] leading-[1.6] text-snow">{entry.data.lastVerifiedAt.toISOString().slice(0, 10)}</dd>
+      </div>
+    </dl>
+  </header>
+
+  <section class="page-section grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6" aria-label="強みと注意点">
+    <div class="rounded-[16px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
+      <h2 class="mb-5 text-[clamp(1.25rem,1.1rem+0.5vw,1.55rem)]">向いている点・強み</h2>
+      <ul class="m-0 grid gap-3 pl-5 leading-[1.65] text-fog">
+        {entry.data.pros.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+    <div class="rounded-[16px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
+      <h2 class="mb-5 text-[clamp(1.25rem,1.1rem+0.5vw,1.55rem)]">注意点・向かないケース</h2>
+      <ul class="m-0 grid gap-3 pl-5 leading-[1.65] text-fog">
+        {entry.data.cons.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <h2>着手前に知るべき落とし穴</h2>
+    <div class="mt-7 grid gap-5">
+      {
+        resolvedPitfalls.map((p) => (
+          <PitfallBadge
+            severity={p.data.severity}
+            title={p.data.title}
+            oneLineSummary={p.data.oneLineSummary}
+            triggerCondition={p.data.triggerCondition}
+            mitigation={p.data.mitigation}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="ai-prompt" class="page-section" aria-labelledby="ai-prompt-heading">
+    <AiPromptBox client:visible stack={promptStackData} />
+  </section>
+
+  <section class="page-section rounded-[24px] border border-snow/10 bg-not-quite-black p-[clamp(2rem,3.5vw,3rem)]">
+    <h2 class="text-[clamp(1.25rem,1.1rem+0.5vw,1.55rem)]">位置づけと補足</h2>
+    <div class="max-w-[64ch] leading-[1.75] text-fog [&_p:first-child]:mt-0">
+      <Content />
+    </div>
+  </section>
+
+  <div class="page-section">
+    <SpikeGuide items={entry.data.spikeFocus} />
+  </div>
+
+  <section class="page-section">
+    <h2 class="text-[clamp(1.25rem,1.1rem+0.5vw,1.55rem)]">一次情報・公式ドキュメント</h2>
+    <ul class="m-0 grid gap-2.5 pl-5 text-[0.94rem]">
+      {
+        entry.data.sourceUrls.map((url) => (
+          <li>
+            <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

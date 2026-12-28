@@ -1,0 +1,31 @@
+{
+  "name": "app-stack-selector",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "アプリ開発の着手直前にプラットフォーム・開発手段・言語（土台）を比較・絞り込みできるAstro SSG静的サイト",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@12.5.1",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check --minimumFailingSeverity warning",
+    "test": "vitest run",
+    "build": "astro build",
+    "preview": "astro preview",
+    "freshness": "node scripts/check-freshness.mjs"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "9.1.7",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.3",
+    "svelte": "5.63.0",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

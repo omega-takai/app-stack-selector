@@ -1,0 +1,116 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LEVEL_META, OS_COLUMNS, getMatrixCell } from '../lib/matrix';
+import { buildHomeJsonLd } from '../lib/seo';
+
+const rawStacks = await getCollection('stacks');
+const stacks = rawStacks
+  .filter((entry) => !entry.data.deprecated)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const site = Astro.site ?? new URL('https://example.com');
+const description = `アプリ開発の土台${stacks.length}候補（Web・PWA・Swift・Kotlin・React Native・Flutter・Tauri・Electronなど）× 6プラットフォームの対応表。着手直前に対象OSごとの向き不向きを一目で確認できます。`;
+const jsonLd = buildHomeJsonLd(
+  site,
+  description,
+  stacks.map((s) => ({ name: s.data.name, slug: s.id }))
+);
+---
+
+<BaseLayout
+  title="アプリ開発、何で作る？プラットフォーム対応表"
+  description={description}
+  currentPath="/"
+  ogType="website"
+  jsonLd={jsonLd}
+>
+  <section class="hero-glow max-w-[48rem] pt-[clamp(1rem,3vw,2rem)] pb-[clamp(1.5rem,3vw,2.5rem)]">
+    <p class="eyebrow">SUPPORT MATRIX</p>
+    <h1>アプリ開発、何で作る？</h1>
+    <p class="lead">
+      対象プラットフォームごとの向き不向きを一目で確認できます。細かい比較や条件絞り込みは各ページからご覧ください。
+    </p>
+    <div class="mt-9 flex flex-wrap items-center gap-4">
+      <a href="/diagnose/" class="btn btn-primary btn-cta">4問診断へ</a>
+      <a href="/compare/" class="btn btn-secondary">詳細比較を見る</a>
+    </div>
+  </section>
+
+  <section id="quick-reference" class="page-section" aria-labelledby="quick-ref-heading">
+    <h2 id="quick-ref-heading" class="sr-only">プラットフォーム対応表</h2>
+
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <ul class="matrix-legend" aria-label="記号の凡例">
+        <li>
+          <span class="legend-mark mark-best" aria-hidden="true">◎</span>
+          <span>本命・最適</span>
+        </li>
+        <li>
+          <span class="legend-mark mark-good" aria-hidden="true">○</span>
+          <span>対応</span>
+        </li>
+        <li>
+          <span class="legend-mark mark-limited" aria-hidden="true">△</span>
+          <span>制約あり・途上</span>
+        </li>
+        <li>
+          <span class="legend-mark mark-none" aria-hidden="true">×</span>
+          <span>非対応</span>
+        </li>
+      </ul>
+      <a href="/compare/" class="section-link">詳細スペックを比較 →</a>
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="quick-ref-heading" class="table-wrapper">
+      <table class="data-table matrix-table">
+        <caption class="sr-only">アプリ開発の土台{stacks.length}候補 × 6プラットフォームの対応表</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="sticky-col">土台</th>
+            {OS_COLUMNS.map((os) => (
+              <th scope="col" class="matrix-head">{os.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            stacks.map((s) => (
+              <tr>
+                <th scope="row" class="sticky-col">
+                  <a
+                    href={`/options/${s.id}/`}
+                    class="stack-link"
+                    style={`view-transition-name: stack-title-${s.id};`}
+                  >
+                    {s.data.name}
+                  </a>
+                  <span class="stack-category">{s.data.categoryLabel}</span>
+                </th>
+                {OS_COLUMNS.map((os) => {
+                  const cell = getMatrixCell(s.id, s.data.os, os.key);
+                  const meta = LEVEL_META[cell.level];
+                  const accessibleLabel = cell.note
+                    ? `${os.label}: ${meta.label}（${cell.note}）`
+                    : `${os.label}: ${meta.label}`;
+                  return (
+                    <td class="matrix-cell">
+                      <span
+                        role="img"
+                        class={`mark mark-${cell.level}`}
+                        aria-label={accessibleLabel}
+                        title={cell.note ?? meta.label}
+                      >
+                        {meta.symbol}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

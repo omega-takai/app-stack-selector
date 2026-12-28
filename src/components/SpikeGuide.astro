@@ -1,0 +1,33 @@
+---
+interface Props {
+  items?: string[];
+  compact?: boolean;
+}
+
+const defaultItems = [
+  '主要2〜3画面の遷移とレイアウト崩れの確認',
+  'ローカルデータ保存と認証フローの疎通',
+  '実機ビルドと配布パッケージ（署名・公証・テスト配信）の作成テスト',
+];
+
+const items = Astro.props.items && Astro.props.items.length > 0 ? Astro.props.items : defaultItems;
+const compact = Astro.props.compact ?? false;
+---
+
+<section
+  class:list={[
+    compact
+      ? 'p-0'
+      : 'rounded-[24px] border border-snow/10 bg-dark-charcoal p-[clamp(2rem,3.5vw,3rem)]',
+  ]}
+>
+  <h2 class="m-0 mb-3.5 text-[clamp(1.15rem,1.05rem+0.4vw,1.35rem)] text-snow">
+    次のアクション：3日間のスパイク検証
+  </h2>
+  <p class="m-0 mb-4 text-[0.95rem] leading-[1.65] text-fog">
+    候補を1〜2案に絞れたら、本開発前に最小構成で実機確認するとビルド時間やOS固有の詰まりどころを早めに洗い出せます。
+  </p>
+  <ul class="m-0 grid gap-2 pl-5 text-[0.94rem] text-fog">
+    {items.map((item) => <li>{item}</li>)}
+  </ul>
+</section>

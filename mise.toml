@@ -1,0 +1,40 @@
+[tools]
+node = "26.15.1"
+pnpm = "12.5.1"
+
+[tasks.install]
+description = "依存パッケージをインストール"
+run = "pnpm install"
+
+[tasks.dev]
+description = "ローカル開発サーバーを起動"
+run = "pnpm run dev"
+
+[tasks.check]
+description = "astro check で型・構文チェックを実行"
+run = "pnpm run check"
+
+[tasks.test]
+description = "Vitest で単体テストを実行"
+run = "pnpm run test"
+
+[tasks.build]
+description = "dist/ へ完全静的サイトをビルド"
+run = "pnpm run build"
+
+[tasks.preview]
+description = "ビルド済み静的サイトをローカルプレビュー"
+run = "pnpm run preview"
+
+[tasks.freshness]
+description = "180日以上未更新のデータを検知"
+run = "pnpm run freshness"
+
+[tasks.verify]
+description = "型チェック・テスト・ビルド・鮮度チェックを順次実行"
+run = [
+  "pnpm run check",
+  "pnpm run test",
+  "pnpm run build",
+  "pnpm run freshness",
+]

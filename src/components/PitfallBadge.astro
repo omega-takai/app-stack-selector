@@ -1,0 +1,50 @@
+---
+interface Props {
+  severity: 'critical' | 'warning' | 'info';
+  title: string;
+  oneLineSummary?: string;
+  triggerCondition?: string;
+  mitigation?: string;
+  compact?: boolean;
+}
+
+const { severity, title, oneLineSummary, triggerCondition, mitigation, compact = false } = Astro.props;
+
+const labels = {
+  critical: '致命的',
+  warning: '要対策',
+  info: '留意',
+};
+---
+
+{
+  compact ? (
+    <span class={`badge badge-${severity}`}>
+      {labels[severity]}: {title}
+    </span>
+  ) : (
+    <article class="card grid gap-4 rounded-[16px] bg-not-quite-black">
+      <header class="flex flex-wrap items-center gap-3">
+        <span class={`badge badge-${severity}`}>{labels[severity]}</span>
+        <h3 class="m-0 text-snow">{title}</h3>
+      </header>
+      {oneLineSummary && <p class="m-0 font-medium leading-[1.65] text-snow">{oneLineSummary}</p>}
+      {(triggerCondition || mitigation) && (
+        <dl class="m-0 grid gap-3.5 border-t border-dim-grey/65 pt-4 text-[0.94rem]">
+          {triggerCondition && (
+            <div>
+              <dt class="mb-1 text-[0.78rem] font-bold text-greyple">つまずき条件</dt>
+              <dd class="m-0 leading-[1.65] text-fog">{triggerCondition}</dd>
+            </div>
+          )}
+          {mitigation && (
+            <div>
+              <dt class="mb-1 text-[0.78rem] font-bold text-greyple">回避 / 代替</dt>
+              <dd class="m-0 leading-[1.65] text-fog">{mitigation}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+    </article>
+  )
+}
